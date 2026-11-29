@@ -1,130 +1,71 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RİTMEGEL | Eğlence, Müzik ve Oyun</title>
-<meta name="description" content="RİTMEGEL dünyası! Videolar, müzikler, eğitici oyunlar ve RİTMEGEL SEVİMLİ OKUL BAHÇEM.">
+<title>RİTMEGEL</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#090909;color:#fff;font-family:Arial,sans-serif}
-header{background:#111;border-bottom:1px solid #b89124;padding:18px}
-nav{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px}
-.logo{font-size:28px;font-weight:900;color:#e6bd48}
-nav a{color:white;text-decoration:none;margin:6px;font-size:14px}
-nav a:hover{color:#e6bd48}
-.hero{text-align:center;padding:70px 20px;background:radial-gradient(circle,#27200c,#090909 70%)}
-.hero h1{font-size:46px;color:#e6bd48;margin-bottom:15px}
-.hero p{font-size:18px;line-height:1.7;max-width:750px;margin:auto;color:#ddd}
-.btn{display:inline-block;background:#d4af37;color:#111;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:22px}
-.container{max-width:1100px;margin:auto;padding:45px 20px}
-.section-title{text-align:center;color:#e6bd48;font-size:30px;margin-bottom:25px}
-.panel{background:linear-gradient(145deg,#171717,#101010);border:1px solid #54431a;border-radius:18px;padding:25px;margin-bottom:25px}
-.panel h3{color:#e6bd48;margin-bottom:12px;font-size:24px}
-.panel p{line-height:1.7;color:#ddd}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.card{background:#151515;border:1px solid #3d3216;border-radius:16px;padding:24px;text-align:center}
-.card .emoji{font-size:50px;margin-bottom:15px}
-.card h3{color:#e6bd48;margin-bottom:10px}
-.card p{color:#ccc;line-height:1.6}
-.game-area{background:#101010;border:2px solid #d4af37;border-radius:18px;overflow:hidden}
-.game-area iframe{width:100%;height:650px;border:0;background:#fff}
-.game-placeholder{text-align:center;padding:50px 20px}
-.game-placeholder h3{color:#e6bd48;margin-bottom:15px}
-.game-placeholder p{color:#ccc;line-height:1.8}
-footer{text-align:center;padding:30px;background:#111;border-top:1px solid #54431a;color:#aaa}
-footer strong{color:#e6bd48}
-@media(max-width:600px){
-.hero h1{font-size:32px}
-.hero{padding:50px 15px}
-.logo{font-size:23px}
-nav{justify-content:center}
-nav a{font-size:13px}
-.game-area iframe{height:500px}
-.section-title{font-size:25px}
-}
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+header{background:#080808;padding:22px;text-align:center;border-bottom:2px solid #d4af37}
+header h1{color:#d4af37;margin:0;font-size:32px}
+nav{padding:12px;text-align:center;background:#1b1b1b}
+nav a{color:#f0d36a;text-decoration:none;margin:8px;display:inline-block}
+.hero{text-align:center;padding:45px 20px;background:linear-gradient(135deg,#191919,#353020)}
+.hero h2{color:#f0d36a;font-size:28px}
+.hero p{line-height:1.6}
+section{padding:25px 16px;max-width:1100px;margin:auto}
+h2{color:#e3bf52}
+.app{border:2px solid #d4af37;border-radius:12px;overflow:hidden;background:#fff}
+.app iframe{width:100%;height:850px;border:0;display:block}
+.btn{display:inline-block;background:#d4af37;color:#111;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:bold;margin:10px 0}
+footer{text-align:center;background:#080808;padding:25px;color:#d4af37}
 </style>
 </head>
 <body>
 
 <header>
-<nav>
-<div class="logo">RİTMEGEL</div>
-<div>
-<a href="#anasayfa">Ana Sayfa</a>
-<a href="#okul">Okul Bahçem</a>
-<a href="#videolar">Videolar</a>
-<a href="#muzik">Müzik</a>
-<a href="#vlog">Vloglar</a>
-</div>
-</nav>
+<h1>RİTMEGEL</h1>
+<p>Oyun • Müzik • Eğlence • Öğrenme</p>
 </header>
 
-<section class="hero" id="anasayfa">
-<h1>RİTMEGEL DÜNYASINA HOŞ GELDİN!</h1>
-<p>Video, müzik, eğlence, oyun ve keşif dolu bir dünyaya hazır mısın? RİTMEGEL dünyasında eğlence hiç bitmez!</p>
-<a class="btn" href="#okul">OKUL BAHÇEMİ KEŞFET</a>
+<nav>
+<a href="#anasayfa">Ana Sayfa</a>
+<a href="#bahcem">Sevimli Okul Bahçem</a>
+<a href="#videolar">Videolar</a>
+</nav>
+
+<div class="hero" id="anasayfa">
+<h2>RİTMEGEL DÜNYASINA HOŞ GELDİNİZ!</h2>
+<p>Eğlence, müzik, oyun ve öğrenme dünyası burada!</p>
+</div>
+
+<section id="bahcem">
+<h2>🌈 RİTMEGEL SEVİMLİ OKUL BAHÇEM</h2>
+<p>Haydi çocuklar, eğlenceli oyun dünyamıza katılın!</p>
+
+<div class="app">
+<iframe
+src="https://cetinailesi0742-glitch.github.io/ritmegel/ritmegel-sevimli-okul-bahcem%20(2).html"
+title="RİTMEGEL SEVİMLİ OKUL BAHÇEM"
+allowfullscreen>
+</iframe>
+</div>
+
+<a class="btn" href="https://cetinailesi0742-glitch.github.io/ritmegel/ritmegel-sevimli-okul-bahcem%20(2).html" target="_blank">
+OYUNU TAM EKRAN AÇ
+</a>
 </section>
 
-<section class="container" id="okul">
-<h2 class="section-title">🌳 RİTMEGEL SEVİMLİ OKUL BAHÇEM</h2>
-<div class="panel">
-<h3>Oyna, öğren ve keşfet!</h3>
-<p>Sevimli Okul Bahçem'de eğlenerek öğrenmeye hazır ol! Oyunlar, keşifler ve eğitici maceralar seni bekliyor.</p>
-</div>
-
-<div class="game-area">
-<div id="oyunBekleme" class="game-placeholder">
-<div style="font-size:65px;margin-bottom:20px">🏫</div>
-<h3>RİTMEGEL SEVİMLİ OKUL BAHÇEM</h3>
-<p>Oyun alanımız hazır!</p>
-<p>Bir sonraki aşamada kendi okul bahçesi uygulamamızı buraya bağlayacağız.</p>
-</div>
-<iframe id="oyun" style="display:none" title="RİTMEGEL Sevimli Okul Bahçem" allowfullscreen></iframe>
-</div>
-</section>
-
-<section class="container" id="videolar">
-<h2 class="section-title">🎬 RİTMEGEL VİDEOLAR</h2>
-<div class="grid">
-<div class="card">
-<div class="emoji">📺</div>
-<h3>YouTube Videoları</h3>
-<p>RİTMEGEL'in eğlenceli ve birbirinden güzel videolarını keşfet.</p>
-<a class="btn" href="https://www.youtube.com/@RITMEGEL" target="_blank">VİDEOLARI İZLE</a>
-</div>
-<div class="card">
-<div class="emoji">🧒</div>
-<h3>RİTMEGEL ÇOCUK</h3>
-<p>Çocuklar için eğlence, oyun, müzik ve öğrenme dünyası.</p>
-<a class="btn" href="https://www.youtube.com/@RITMEGEL" target="_blank">KEŞFET</a>
-</div>
-</div>
-</section>
-
-<section class="container" id="muzik">
-<h2 class="section-title">🎵 RİTMEGEL MÜZİK</h2>
-<div class="panel" style="text-align:center">
-<h3>Müzik dolu bir dünya!</h3>
-<p>Enstrümantal ezgiler, şarkılar ve RİTMEGEL müzikleri.</p>
-<a class="btn" href="https://www.youtube.com/@RITMEGEL" target="_blank">MÜZİKLERİ DİNLE</a>
-</div>
-</section>
-
-<section class="container" id="vlog">
-<h2 class="section-title">🌍 RİTMEGEL VLOG</h2>
-<div class="panel" style="text-align:center">
-<h3>Birlikte keşfedelim!</h3>
-<p>Geziler, maceralar, deneyler ve birbirinden ilginç keşifler.</p>
-<a class="btn" href="https://www.youtube.com/@RITMEGEL" target="_blank">VLOG'LARI İZLE</a>
-</div>
+<section id="videolar">
+<h2>🎬 RİTMEGEL VİDEOLAR</h2>
+<p>YouTube kanalımızdaki eğlenceli videolarımızı keşfedin!</p>
+<a class="btn" href="https://www.youtube.com/" target="_blank">YouTube Videoları</a>
 </section>
 
 <footer>
-<p><strong>RİTMEGEL</strong></p>
-<p>Eğlence, müzik, oyun ve keşif dünyası.</p>
-<p>© RİTMEGEL</p>
+<p>RİTMEGEL</p>
+<p>Oyun, müzik ve eğlence dünyası</p>
 </footer>
 
 </body>
