@@ -3257,5 +3257,82 @@ cv = $('gCv'); ctx = cv.getContext('2d'); bindInput();
  document.addEventListener('gesturestart', e => e.preventDefault());
 })();
 </script>
+<div id="uyeGate" role="dialog" aria-modal="true" aria-label="Üyelik">
+<style>
+#uyeGate{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#1d8ff5,#a9d8ff 55%,#76b84a);overflow:auto;display:flex;padding:16px;font-family:'Baloo 2',system-ui,sans-serif}
+#uyeGate[hidden],#uyeGate [hidden]{display:none!important}
+#uyeGate form{margin:auto;width:100%;max-width:380px;background:#fff;color:#1f301a;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#uyeGate h2{margin:0;text-align:center;color:#1e6fe0;font-size:22px}
+#uyeGate input[type=text],#uyeGate input[type=email],#uyeGate input[type=password]{width:100%;color:#1f301a;background:#fff;border:2px solid #d3e0c3}
+#uyeGate button{width:100%}
+#uyeGate .alt{background:transparent;box-shadow:none;color:#1e6fe0;min-height:36px}
+#uyeMsg{margin:0;text-align:center;color:#a3261a;min-height:1.5em}
+#uyeGate label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+#uyeGate label input{min-height:0;width:20px;height:20px;flex:none}
+#uyeGate details{font-size:13px}
+</style>
+<form id="uyeForm">
+<h2 id="uyeTitle">Giriş yap</h2>
+<input type="text" id="uyeAd" placeholder="Adın soyadın" autocomplete="name" maxlength="128">
+<input type="email" id="uyeMail" placeholder="E-posta" autocomplete="email">
+<input type="password" id="uyeSifre" placeholder="Şifre (en az 8 karakter)" autocomplete="current-password">
+<div id="uyeKvkk"><label><input type="checkbox" id="uyeOnay"><span>18 yaşından büyüğüm, aydınlatma metnini okudum.</span></label>
+<details><summary>Aydınlatma metni</summary><p>RİTMEGEL, üyelik oluşturmak ve giriş yapmanı sağlamak için adını, e-posta adresini ve şifreni (şifrelenmiş olarak) işler. Bu bilgiler Appwrite hizmetinin Frankfurt (Almanya) sunucularında saklanır. Hesabının silinmesini ve KVKK 11. maddesindeki diğer haklarını RİTMEGEL'e başvurarak isteyebilirsin. Öğrenci isimleri ve puanları üyelik hesabına gönderilmez.</p></details></div>
+<p id="uyeMsg" aria-live="polite"></p>
+<button type="submit" class="main" id="uyeGo">Giriş yap</button>
+<button type="button" class="alt" id="uyeSwitch">Hesabın yok mu? Üye ol</button>
+<button type="button" class="alt" id="uyeUnut">Şifremi unuttum</button>
+</form>
+</div>
+<script>/* ===== Ücretsiz üyelik (Appwrite) ===== */
+(function () {
+ const API = 'https://fra.cloud.appwrite.io/v1', PROJECT = '6b0ca91d0036ee28c00d';
+ const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+ let mode = 'giris', mem = null;
+ const getC = () => { try { return localStorage.getItem('cookieFallback'); } catch (e) { return mem; } };
+ const setC = v => { mem = v; try { v ? localStorage.setItem('cookieFallback', v) : localStorage.removeItem('cookieFallback'); } catch (e) { } };
+ async function api(method, path, body) {
+  const h = { 'X-Appwrite-Project': PROJECT, 'Content-Type': 'application/json' };
+  if (getC()) h['X-Fallback-Cookies'] = getC();
+  const r = await fetch(API + path, { method, headers: h, credentials: 'include', body: body && JSON.stringify(body) });
+  const c = r.headers.get('X-Fallback-Cookies'); if (c) setC(c);
+  const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw d; return d;
+ }
+ const hata = e => ({ user_invalid_credentials: 'E-posta veya şifre yanlış.', user_already_exists: 'Bu e-posta ile zaten üyelik var.', general_rate_limit_exceeded: 'Çok fazla deneme. Biraz sonra tekrar dene.' })[e && e.type] || (e && e.message ? 'Hata: ' + e.message : 'Bağlantı kurulamadı. İnternetini kontrol et.');
+ const texts = { giris: ['Giriş yap', 'Giriş yap', 'Hesabın yok mu? Üye ol'], kayit: ['Ücretsiz üye ol', 'Üye ol', 'Zaten üyeyim, giriş yap'], unut: ['Şifremi unuttum', 'Sıfırlama bağlantısı gönder', 'Girişe dön'], yeni: ['Yeni şifre belirle', 'Şifreyi kaydet', 'Girişe dön'] };
+ function set(m) {
+  mode = m; const t = texts[m]; $('uyeTitle').textContent = t[0]; $('uyeGo').textContent = t[1]; $('uyeSwitch').textContent = t[2];
+  $('uyeAd').hidden = $('uyeKvkk').hidden = m !== 'kayit'; $('uyeMail').hidden = m === 'yeni'; $('uyeSifre').hidden = m === 'unut'; $('uyeUnut').hidden = m !== 'giris'; $('uyeMsg').textContent = '';
+ }
+ const open = () => { $('uyeGate').hidden = false; }, close = () => { $('uyeGate').hidden = true; $('uyeSifre').value = ''; };
+ $('uyeSwitch').onclick = () => set(mode === 'giris' ? 'kayit' : 'giris');
+ $('uyeUnut').onclick = () => set('unut');
+ $('uyeGate').addEventListener('keydown', e => e.stopPropagation());
+ $('uyeForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('uyeMail').value.trim(), password = $('uyeSifre').value, name = $('uyeAd').value.trim(), msg = t => { $('uyeMsg').textContent = t; };
+  if (mode !== 'yeni' && !/^\S+@\S+\.\S+$/.test(email)) return msg('Geçerli bir e-posta yaz.');
+  if (mode !== 'unut' && password.length < 8) return msg('Şifre en az 8 karakter olmalı.');
+  if (mode === 'kayit' && !name) return msg('Adını yaz.');
+  if (mode === 'kayit' && !$('uyeOnay').checked) return msg('Devam etmek için kutuyu işaretle.');
+  $('uyeGo').disabled = true; msg('Bekle...');
+  try {
+   if (mode === 'unut') { await api('POST', '/account/recovery', { email, url: location.origin + location.pathname }); msg('E-postana sıfırlama bağlantısı gönderildi.'); }
+   else if (mode === 'yeni') { await api('PUT', '/account/recovery', { userId: qs.get('userId'), secret: qs.get('secret'), password }); history.replaceState(null, '', location.pathname); set('giris'); msg('Şifren değişti, giriş yapabilirsin.'); }
+   else { if (mode === 'kayit') await api('POST', '/account', { userId: 'unique()', email, password, name }); await api('POST', '/account/sessions/email', { email, password }); close(); }
+  } catch (err) { msg(hata(err)); }
+  $('uyeGo').disabled = false;
+ };
+ const tools = document.querySelector('.tools');
+ if (tools) {
+  const add = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; tools.appendChild(b); };
+  add('🏠 Ana Siteye Dön', () => { location.href = './'; });
+  add('Çıkış Yap', async () => { try { await api('DELETE', '/account/sessions/current'); } catch (e) { } setC(null); set('giris'); open(); });
+ }
+ if (qs.get('userId') && qs.get('secret')) set('yeni');
+ else { set('giris'); api('GET', '/account').then(close, () => { }); }
+})();
+</script>
 </body>
 </html>
