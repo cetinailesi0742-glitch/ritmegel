@@ -3266,6 +3266,7 @@ cv = $('gCv'); ctx = cv.getContext('2d'); bindInput();
 #uyeGate input[type=text],#uyeGate input[type=email],#uyeGate input[type=password]{width:100%;color:#1f301a;background:#fff;border:2px solid #d3e0c3}
 #uyeGate button{width:100%}
 #uyeGate .alt{background:transparent;box-shadow:none;color:#1e6fe0;min-height:36px}
+#uyeBulut{position:fixed;left:8px;bottom:8px;z-index:2147482000;background:#fff;color:#1f301a;border-radius:10px;padding:4px 10px;font:700 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
 #uyeMsg{margin:0;text-align:center;color:#a3261a;min-height:1.5em}
 #uyeGate label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 #uyeGate label input{min-height:0;width:20px;height:20px;flex:none}
@@ -3277,7 +3278,7 @@ cv = $('gCv'); ctx = cv.getContext('2d'); bindInput();
 <input type="email" id="uyeMail" placeholder="E-posta" autocomplete="email">
 <input type="password" id="uyeSifre" placeholder="Şifre (en az 8 karakter)" autocomplete="current-password">
 <div id="uyeKvkk"><label><input type="checkbox" id="uyeOnay"><span>18 yaşından büyüğüm, aydınlatma metnini okudum.</span></label>
-<details><summary>Aydınlatma metni</summary><p>RİTMEGEL, üyelik oluşturmak ve giriş yapmanı sağlamak için adını, e-posta adresini ve şifreni (şifrelenmiş olarak) işler. Bu bilgiler Appwrite hizmetinin Frankfurt (Almanya) sunucularında saklanır. Hesabının silinmesini ve KVKK 11. maddesindeki diğer haklarını RİTMEGEL'e başvurarak isteyebilirsin. Öğrenci isimleri ve puanları üyelik hesabına gönderilmez.</p></details></div>
+<details><summary>Aydınlatma metni</summary><p>RİTMEGEL, üyelik oluşturmak ve giriş yapmanı sağlamak için adını, e-posta adresini ve şifreni (şifrelenmiş olarak) işler. Bu bilgiler Appwrite hizmetinin Frankfurt (Almanya) sunucularında saklanır. Hesabının silinmesini ve KVKK 11. maddesindeki diğer haklarını RİTMEGEL'e başvurarak isteyebilirsin. Onay verirsen sınıf bilgilerin (öğrenci adları, puanlar, davranış kayıtları, öğretmen ve okul adı) da farklı cihazlardan erişebilmen için hesabına kaydedilir. Öğrencileri soyadı olmadan, yalnızca adıyla ya da takma adla yaz.</p></details></div>
 <p id="uyeMsg" aria-live="polite"></p>
 <button type="submit" class="main" id="uyeGo">Giriş yap</button>
 <button type="button" class="alt" id="uyeSwitch">Hesabın yok mu? Üye ol</button>
@@ -3320,18 +3321,91 @@ cv = $('gCv'); ctx = cv.getContext('2d'); bindInput();
   try {
    if (mode === 'unut') { await api('POST', '/account/recovery', { email, url: location.origin + location.pathname }); msg('E-postana sıfırlama bağlantısı gönderildi.'); }
    else if (mode === 'yeni') { await api('PUT', '/account/recovery', { userId: qs.get('userId'), secret: qs.get('secret'), password }); history.replaceState(null, '', location.pathname); set('giris'); msg('Şifren değişti, giriş yapabilirsin.'); }
-   else { if (mode === 'kayit') await api('POST', '/account', { userId: 'unique()', email, password, name }); await api('POST', '/account/sessions/email', { email, password }); close(); }
+   else { if (mode === 'kayit') await api('POST', '/account', { userId: 'unique()', email, password, name }); await api('POST', '/account/sessions/email', { email, password }); await giris(); }
   } catch (err) { msg(hata(err)); }
   $('uyeGo').disabled = false;
  };
+ /* ---- bulut kaydı ---- */
+ const KEY = 'hayvanat-bahcemiz-v2', META = 'rg_sync', LIMIT = 60000;
+ let me = null, busy = null;
+ const ls = k => localStorage.getItem(k), meta = () => { try { return JSON.parse(ls(META)) || {}; } catch (e) { return {}; } };
+ const setMeta = m => localStorage.setItem(META, JSON.stringify(m));
+ const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h + ':' + s.length; };
+ async function pack(s) { const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); return btoa(t); }
+ async function unpack(t) { const b = Uint8Array.from(atob(t), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+ async function packFit(s) {
+  let p = await pack(s);
+  for (const n of [300, 100, 30]) { if (p.length <= LIMIT) break; const d = JSON.parse(s); Object.values(d.classes).forEach(c => { c.log = (c.log || []).slice(0, n); }); p = await pack(JSON.stringify(d)); }
+  if (p.length > LIMIT) throw { message: 'Sınıf verisi buluta sığmadı' };
+  return p;
+ }
+ let pillT;
+ function pill(t, kalici) { let p = $('uyeBulut'); if (!p) { p = document.createElement('div'); p.id = 'uyeBulut'; document.body.appendChild(p); } p.textContent = t; p.hidden = false; clearTimeout(pillT); if (!kalici) pillT = setTimeout(() => { p.hidden = true; }, 2500); }
+ const yedekle = (id, s) => { if (s) localStorage.setItem('rg_yedek_' + id, s); };
+ function yukleCihaza(s, m) { if (s) localStorage.setItem(KEY, s); else localStorage.removeItem(KEY); localStorage.removeItem('sinif-hayvanat-bahcesi'); setMeta(m); location.reload(); }
+ async function push() {
+  const m = meta(), s = ls(KEY);
+  if (!me || m.uid !== me || !m.onay || !s || hash(s) === m.hash) return true;
+  const prefs = await api('GET', '/account/prefs');
+  if ((prefs.bahceT || 0) !== (m.t || 0)) { /* başka cihazda değişmiş */
+   yedekle(me, s); const c = await unpack(prefs.bahce);
+   alert('Bahçen başka bir cihazda güncellenmiş. Güncel hali yüklenecek.');
+   yukleCihaza(c, { uid: me, onay: 1, t: prefs.bahceT, hash: hash(c) }); return false;
+  }
+  const t = Date.now(), p = Object.assign({}, prefs, { bahce: await packFit(s), bahceT: t, onay: 1 });
+  await api('PATCH', '/account/prefs', { prefs: p });
+  setMeta({ uid: me, onay: 1, t, hash: hash(s) }); pill('☁️ Kaydedildi'); return true;
+ }
+ const kaydet = () => busy || (busy = push().catch(e => { pill('⚠️ Buluta kaydedilemedi' + (e && e.message ? ': ' + e.message : ''), true); return false; }).finally(() => { busy = null; }));
+ async function basla(user) {
+  const uid = user.$id, prefs = user.prefs || {}, m = meta();
+  let s = ls(KEY);
+  if (m.uid && m.uid !== uid) { /* cihazda başka üyenin sınıfı kalmış */
+   yedekle(m.uid, s);
+   return yukleCihaza(ls('rg_yedek_' + uid), { uid });
+  }
+  let onay = prefs.onay || m.onay;
+  if (!onay) onay = confirm('Sınıfın (öğrenci adları ve puanları dahil) hesabına, Almanya\'daki sunucuya kaydedilsin mi?\n\nVeli ve okul izinlerinin senin sorumluluğunda olduğunu unutma. "İptal" dersen yalnızca bu cihazda kalır.') ? 1 : 0;
+  if (prefs.bahce) {
+   const c = await unpack(prefs.bahce), t = prefs.bahceT;
+   const yerelYeni = m.uid === uid && s && m.t === t && hash(s) !== m.hash;
+   if (!yerelYeni) {
+    if (s !== c && !(m.uid === uid && m.t === t)) { if (s) yedekle(m.uid || 'cihaz', s); return yukleCihaza(c, { uid, onay: 1, t, hash: hash(c) }); }
+    setMeta({ uid, onay: 1, t, hash: s ? hash(s) : '' });
+   }
+  } else {
+   if (!m.uid && s && !confirm('Bu cihazda kayıtlı bir sınıf var. Senin sınıfınsa "Tamam" de, hesabına aktarılsın.')) { yedekle('cihaz', s); return yukleCihaza(null, { uid, onay }); }
+   if (m.uid !== uid) setMeta({ uid, onay });
+   else setMeta(Object.assign(m, { onay }));
+  }
+  me = uid; close(); kaydet();
+ }
+ async function giris() {
+  const user = await api('GET', '/account');
+  $('uyeMsg').textContent = 'Bahçen yükleniyor...';
+  try { await basla(user); } catch (e) { $('uyeMsg').textContent = 'Bahçen yüklenemedi. Sayfayı yenile.'; throw { message: 'Bahçen yüklenemedi, sayfayı yenile.' }; }
+ }
+ setInterval(() => { if (me) kaydet(); }, 4000);
+ document.addEventListener('visibilitychange', async () => {
+  if (!me) return;
+  if (document.visibilityState === 'hidden') return void kaydet();
+  try { const m = meta(), p = await api('GET', '/account/prefs'); if (m.onay && p.bahce && p.bahceT !== m.t) { yedekle(me, ls(KEY)); const c = await unpack(p.bahce); yukleCihaza(c, { uid: me, onay: 1, t: p.bahceT, hash: hash(c) }); } } catch (e) { }
+ });
  const tools = document.querySelector('.tools');
  if (tools) {
   const add = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; tools.appendChild(b); };
   add('🏠 Ana Siteye Dön', () => { location.href = './'; });
-  add('Çıkış Yap', async () => { try { await api('DELETE', '/account/sessions/current'); } catch (e) { } setC(null); set('giris'); open(); });
+  add('Çıkış Yap', async () => {
+   const m = meta(), s = ls(KEY);
+   if (m.onay) { if (!(await kaydet())) return alert('Son değişiklikler buluta kaydedilemedi. İnternetini kontrol edip tekrar dene.'); }
+   else yedekle(me, s);
+   me = null;
+   try { await api('DELETE', '/account/sessions/current'); } catch (e) { }
+   setC(null); yukleCihaza(null, {});
+  });
  }
  if (qs.get('userId') && qs.get('secret')) set('yeni');
- else { set('giris'); api('GET', '/account').then(close, () => { }); }
+ else { set('giris'); giris().catch(() => { }); }
 })();
 </script>
 </body>
